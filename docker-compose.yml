@@ -1,0 +1,37 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./mybackend:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - changorg-network
+    command: >
+      sh -c "sleep 10 && 
+         php artisan migrate --seed --force && 
+         php artisan serve --host=0.0.0.0 --port=8000"
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_DATABASE: laravel_api_juandossantos
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    volumes:
+      - ./db/changorgapi.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - changorg-network
+  frontend:
+    image: node:20
+    working_dir: /app
+    volumes:
+      - ./frontendJuan:/app
+    ports:
+      - "4200:4200"
+    command: sh -c "npm install && npm start -- --host 0.0.0.0"
+
+networks:
+  changorg-network:
+    driver: bridge
